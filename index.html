@@ -110,12 +110,14 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
   <div style="background:#1c1c1e;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:22px 18px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.85)">
     <div style="font-size:32px">🔒</div>
     <div style="font-size:16px;font-weight:800;color:#ffcc00">Đăng nhập Camera Nghiệm Thu</div>
-    <div id="authFolderHint" style="font-size:12px;color:#aeaeb2;line-height:1.4">Nhập Gmail đã được cấp quyền để mở khóa và chọn Folder.</div>
-    <input type="email" id="inpAuthEmail" placeholder="Nhập Gmail của bạn..." style="width:100%;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none">
+    <div id="authFolderHint" style="font-size:12px;color:#aeaeb2;line-height:1.4">Nhập Tên đăng nhập và Mật khẩu để mở khóa.</div>
+    <input type="text" id="inpAuthUser" placeholder="Tên đăng nhập (Username)..." autocomplete="username" style="width:100%;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none">
+    <input type="password" id="inpAuthPass" placeholder="Mật khẩu (Password)..." autocomplete="current-password" style="width:100%;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none">
     <div id="authErr" style="font-size:12px;color:#ff3b30;display:none"></div>
-    <button type="button" id="btnVerifyAuth" class="green" style="padding:12px;font-size:14px;border-radius:12px" onclick="verifyGitHubAccess()">✓ Xác nhận & Mở App</button>
+    <button type="button" id="btnVerifyAuth" class="green" style="padding:12px;font-size:14px;border-radius:12px" onclick="verifyGitHubAccess()">✓ Đăng nhập & Mở App</button>
   </div>
 </div>
+
 
 <canvas id="cv" style="display:none"></canvas>
 <input type="file" id="ncam" accept="image/*" capture="environment" style="display:none" onchange="onFiles(this)">
@@ -972,14 +974,17 @@ function startAppAfterAuth() {
   }
 }
 
-function verifyGitHubAccess(autoEmail) {
-  var inp = document.getElementById("inpAuthEmail"), errEl = document.getElementById("authErr"), btn = document.getElementById("btnVerifyAuth");
-  var email = (autoEmail || (inp ? inp.value : "")).trim().toLowerCase();
-  if (!email || email.indexOf("@") === -1) {
-    if (errEl) { errEl.innerText = "⚠️ Vui lòng nhập địa chỉ Gmail hợp lệ!"; errEl.style.display = "block"; }
+function verifyGitHubAccess(autoUser, autoPass) {
+  var inpU = document.getElementById("inpAuthUser"), inpP = document.getElementById("inpAuthPass");
+  var errEl = document.getElementById("authErr"), btn = document.getElementById("btnVerifyAuth");
+  var uVal = (autoUser || (inpU ? inpU.value : "")).trim().toLowerCase();
+  var pVal = (autoPass || (inpP ? inpP.value : "")).trim();
+
+  if (!uVal || !pVal) {
+    if (errEl) { errEl.innerText = "⚠️ Vui lòng nhập đầy đủ Tên đăng nhập và Mật khẩu!"; errEl.style.display = "block"; }
     return;
   }
-  if (btn) { btn.disabled = true; btn.innerText = "Đang kiểm tra danh sách..."; }
+  if (btn) { btn.disabled = true; btn.innerText = "Đang kiểm tra tài khoản..."; }
   if (errEl) errEl.style.display = "none";
 
   fetch("users.json?t=" + Date.now(), { cache: "no-store" })
@@ -988,39 +993,54 @@ function verifyGitHubAccess(autoEmail) {
       return r.json();
     })
     .then(function(list) {
-      if (btn) { btn.disabled = false; btn.innerText = "✓ Xác nhận & Mở App"; }
-      var allowedList = (Array.isArray(list) ? list : new Array()).map(function(e) { return String(e).trim().toLowerCase(); });
-      if (allowedList.indexOf(email) > -1) {
-        try { localStorage.setItem("nt_auth_email", email); } catch (e) {}
+      if (btn) { btn.disabled = false; btn.innerText = "✓ Đăng nhập & Mở App"; }
+      var accounts = Array.isArray(list) ? list : new Array();
+      var matched = accounts.some(function(acc) {
+        return acc && String(acc.user || "").trim().toLowerCase() === uVal && String(acc.pass || "").trim() === pVal;
+      });
+
+      if (matched) {
+        try {
+          localStorage.setItem("nt_auth_user", uVal);
+          localStorage.setItem("nt_auth_pass", pVal);
+        } catch (e) {}
         document.getElementById("authGate").style.display = "none";
         startAppAfterAuth();
       } else {
-        try { localStorage.removeItem("nt_auth_email"); } catch (e) {}
+        try {
+          localStorage.removeItem("nt_auth_user");
+          localStorage.removeItem("nt_auth_pass");
+        } catch (e) {}
         if (errEl) {
-          errEl.innerText = "⛔ Email này không có trong danh sách được cấp quyền!";
+          errEl.innerText = "⛔ Sai Tên đăng nhập hoặc Mật khẩu!";
           errEl.style.display = "block";
         }
       }
     })
     .catch(function() {
-      if (btn) { btn.disabled = false; btn.innerText = "✓ Xác nhận & Mở App"; }
+      if (btn) { btn.disabled = false; btn.innerText = "✓ Đăng nhập & Mở App"; }
       if (errEl) {
-        errEl.innerText = "⚠️ Chưa tạo file users.json trên GitHub hoặc lỗi mạng!";
+        errEl.innerText = "⚠️ Lỗi đọc danh sách tài khoản trên GitHub!";
         errEl.style.display = "block";
       }
     });
 }
 
 (function initAuthGate() {
-  var saved = "";
-  try { saved = localStorage.getItem("nt_auth_email") || ""; } catch (e) {}
-  if (saved) {
-    document.getElementById("inpAuthEmail").value = saved;
-    verifyGitHubAccess(saved);
+  var su = "", sp = "";
+  try {
+    su = localStorage.getItem("nt_auth_user") || "";
+    sp = localStorage.getItem("nt_auth_pass") || "";
+  } catch (e) {}
+  if (su && sp) {
+    document.getElementById("inpAuthUser").value = su;
+    document.getElementById("inpAuthPass").value = sp;
+    verifyGitHubAccess(su, sp);
   }
 })();
 </script>
 </body>
 </html>
+
 
 
