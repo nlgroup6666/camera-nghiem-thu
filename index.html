@@ -8,6 +8,10 @@
 <meta name="apple-mobile-web-app-title" content="Camera NT">
 <title>Camera Nghiệm Thu</title>
 <style>
+.login-overlay{position:fixed;inset:0;background:rgba(10,10,12,.98);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:100%;max-width:340px;background:#1c1c1e;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:24px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 15px 40px rgba(0,0,0,.9)}
+.login-box input{width:100%;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:12px;border-radius:12px;font-size:15px;outline:none}
+.login-box input:focus{border-color:#007aff}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:#000;color:#fff;height:100dvh;width:100vw;overflow:hidden;position:relative;user-select:none}
 #msg{position:fixed;top:max(54px,calc(env(safe-area-inset-top) + 46px));left:50%;transform:translateX(-50%);background:rgba(0,122,255,.94);color:#fff;padding:6px 14px;border-radius:16px;font-size:12px;font-weight:700;z-index:120;display:none;box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
@@ -108,6 +112,19 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 </style>
 </head>
 <body>
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span id="lblLoginTitle" style="font-size:18px;font-weight:800;color:#ffcc00">Camera Nghiệm Thu</span>
+      <button type="button" class="mini-btn" style="background:#2c2c2e;border:1px solid #48484a" onclick="toggleLang()">🌐 VI / EN</button>
+    </div>
+    <input type="text" id="inpUser" placeholder="Tên đăng nhập / Username" autocomplete="username">
+    <input type="password" id="inpPass" placeholder="Mật khẩu / Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button type="button" id="btnLoginSubmit" class="blue" style="padding:12px;font-size:15px" onclick="doLogin()">Đăng nhập</button>
+    <div id="loginStatus" style="font-size:12px;color:#ff3b30;text-align:center;min-height:16px"></div>
+  </div>
+</div>
+
 <div id="msg" onclick="clearStuckQueue()"></div>
 
 <canvas id="cv" style="display:none"></canvas>
@@ -1078,6 +1095,50 @@ function removePermEmail(email) {
   m(t("revokingPerm"));
   fetch(API + "?action=removePermission&folderId=" + c.id + "&email=" + encodeURIComponent(email)).then(function(r) { return r.json(); }).then(function() { m(""); loadPerms(); }).catch(function() { m(""); });
 }
+function toggleLang() {
+  curLang = (curLang === "vi") ? "en" : "vi";
+  try { localStorage.setItem("nt_lang", curLang); } catch (e) {}
+  applyLang();
+}
+
+function checkAuth() {
+  var pidCheck = new URLSearchParams(location.search).get("folderId");
+  try {
+    if (localStorage.getItem("nt_logged_in") === "1" || pidCheck) {
+      document.getElementById("loginOverlay").style.display = "none";
+      return;
+    }
+  } catch (e) {}
+  document.getElementById("loginOverlay").style.display = "flex";
+}
+
+function doLogin() {
+  var u = document.getElementById("inpUser").value.trim();
+  var p = document.getElementById("inpPass").value.trim();
+  var st = document.getElementById("loginStatus");
+  if (!u || !p) { st.style.color = "#ff3b30"; st.innerText = t("errLogin"); return; }
+
+  st.style.color = "#32ade6";
+  st.innerText = t("checkingAcc");
+
+  fetch(API + "?action=login&username=" + encodeURIComponent(u) + "&password=" + encodeURIComponent(p))
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      if (res && res.success) {
+        try { localStorage.setItem("nt_logged_in", "1"); } catch (e) {}
+        document.getElementById("loginOverlay").style.display = "none";
+        st.innerText = "";
+      } else {
+        st.style.color = "#ff3b30";
+        st.innerText = t("errLogin");
+      }
+    })
+    .catch(function() {
+      st.style.color = "#ff3b30";
+      st.innerText = t("errConnect");
+    });
+}
+checkAuth();
 
 applyLang();
 document.getElementById("cG").checked = false;
