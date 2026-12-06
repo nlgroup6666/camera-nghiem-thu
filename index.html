@@ -304,11 +304,10 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
     <button type="button" id="btnCamLink" class="mini-btn" style="background:#2c2c2e;color:#32ade6;border:1px solid #32ade6" onclick="lCam()">📷 Link Chụp</button>
     <button type="button" id="btnSettingsDone" class="blue mini-btn" onclick="tPan()">Xong</button>
   </div>
-  <div id="userAccountBar" style="display:none;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 12px;border-radius:10px;margin-bottom:10px;border:1px solid rgba(255,255,255,.1)">
-    <span style="font-size:13px;color:#34c759;font-weight:700">👤 <span id="lblCurrentUser"></span></span>
+    <div id="userAccountBar" style="display:flex;justify-content:space-between;align-items:center;background:#2c2c2e;padding:8px 12px;border-radius:10px;margin-bottom:10px;border:1px solid rgba(255,255,255,.1)">
+    <span style="font-size:13px;color:#34c759;font-weight:700">👤 <span id="lblCurrentUser">Tài khoản</span></span>
     <button type="button" id="btnLogout" class="mini-btn" style="background:#ff3b30;color:#fff" onclick="doLogout()">Đăng xuất</button>
   </div>
-
   <div class="tabs">
     <button type="button" id="tabPos" class="tab" onclick="tab(0,this)">Vị trí</button>
     <button type="button" id="tabContent" class="tab" onclick="tab(1,this)">Nội dung</button>
@@ -1106,22 +1105,14 @@ function removePermEmail(email) {
   m(t("revokingPerm"));
   fetch(API + "?action=removePermission&folderId=" + c.id + "&email=" + encodeURIComponent(email)).then(function(r) { return r.json(); }).then(function() { m(""); loadPerms(); }).catch(function() { m(""); });
 }
+
 function toggleLang() {
   curLang = (curLang === "vi") ? "en" : "vi";
   try { localStorage.setItem("nt_lang", curLang); } catch (e) {}
   applyLang();
+  updateUserUI();
 }
 
-function checkAuth() {
-  var pidCheck = new URLSearchParams(location.search).get("folderId");
-  try {
-    if (localStorage.getItem("nt_logged_in") === "1" || pidCheck) {
-      document.getElementById("loginOverlay").style.display = "none";
-      return;
-    }
-  } catch (e) {}
-  document.getElementById("loginOverlay").style.display = "flex";
-}
 function togglePass() {
   var inp = document.getElementById("inpPass");
   var btn = document.getElementById("btnTogglePass");
@@ -1134,6 +1125,27 @@ function togglePass() {
   }
 }
 
+function updateUserUI() {
+  var lbl = document.getElementById("lblCurrentUser");
+  var savedUser = "";
+  try { savedUser = localStorage.getItem("nt_logged_user") || ""; } catch (e) {}
+  if (lbl) {
+    lbl.innerText = savedUser || (curLang === "vi" ? "Đã đăng nhập" : "Logged in");
+  }
+}
+
+function checkAuth() {
+  var pidCheck = new URLSearchParams(location.search).get("folderId");
+  try {
+    if (localStorage.getItem("nt_logged_in") === "1" || pidCheck) {
+      document.getElementById("loginOverlay").style.display = "none";
+      updateUserUI();
+      return;
+    }
+  } catch (e) {}
+  document.getElementById("loginOverlay").style.display = "flex";
+}
+
 function doLogin() {
   var u = document.getElementById("inpUser").value.trim();
   var p = document.getElementById("inpPass").value.trim();
@@ -1143,19 +1155,10 @@ function doLogin() {
   st.style.color = "#32ade6";
   st.innerText = t("checkingAcc");
 
-  // Thử đọc user.json cùng thư mục trước, nếu lỗi sẽ tự động lấy từ link Raw GitHub
-  var rawGithubUrl = "https://githubusercontent.com" + Date.now();
-
-  fetch("user.json?t=" + Date.now())
+  fetch("./users.json?t=" + Date.now())
     .then(function(r) {
-      if (!r.ok) throw new Error("Not found");
+      if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
-    })
-    .catch(function() {
-      return fetch(rawGithubUrl).then(function(r2) {
-        if (!r2.ok) throw new Error("Raw error");
-        return r2.json();
-      });
     })
     .then(function(data) {
       var isValid = Array.isArray(data) && data.some(function(acc) {
@@ -1163,22 +1166,38 @@ function doLogin() {
       });
 
       if (isValid) {
-        try { localStorage.setItem("nt_logged_in", "1"); } catch (e) {}
+        try {
+          localStorage.setItem("nt_logged_in", "1");
+          localStorage.setItem("nt_logged_user", u);
+        } catch (e) {}
         document.getElementById("loginOverlay").style.display = "none";
         st.innerText = "";
+        updateUserUI();
       } else {
         st.style.color = "#ff3b30";
         st.innerText = t("errLogin");
       }
     })
-    .catch(function() {
+    .catch(function(err) {
       st.style.color = "#ff3b30";
-      st.innerText = t("errConnect");
+      st.innerText = t("errConnect") + " (" + err.message + ")";
     });
 }
 
-checkAuth();
+function doLogout() {
+  var msgConfirm = (curLang === "vi") ? "Bạn có chắc muốn đăng xuất?" : "Are you sure you want to log out?";
+  if (!confirm(msgConfirm)) return;
+  try {
+    localStorage.removeItem("nt_logged_in");
+    localStorage.removeItem("nt_logged_user");
+  } catch (e) {}
+  document.getElementById("pan").classList.remove("open");
+  document.getElementById("inpPass").value = "";
+  updateUserUI();
+  document.getElementById("loginOverlay").style.display = "flex";
+}
 
+checkAuth();
 applyLang();
 document.getElementById("cG").checked = false;
 initAddress();
@@ -1194,3 +1213,4 @@ if (pid) {
 </script>
 </body>
 </html>
+
