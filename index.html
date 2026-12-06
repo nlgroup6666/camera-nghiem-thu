@@ -119,7 +119,10 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
       <button type="button" class="mini-btn" style="background:#2c2c2e;border:1px solid #48484a" onclick="toggleLang()">🌐 VI / EN</button>
     </div>
     <input type="text" id="inpUser" placeholder="Tên đăng nhập / Username" autocomplete="username">
-    <input type="password" id="inpPass" placeholder="Mật khẩu / Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+        <div style="position:relative;display:flex;align-items:center">
+      <input type="password" id="inpPass" placeholder="Mật khẩu / Password" autocomplete="current-password" style="padding-right:42px" onkeydown="if(event.key==='Enter')doLogin()">
+      <button type="button" id="btnTogglePass" onclick="togglePass()" style="position:absolute;right:6px;background:transparent;padding:6px;font-size:16px;color:#aaa">👁️</button>
+    </div>
     <button type="button" id="btnLoginSubmit" class="blue" style="padding:12px;font-size:15px" onclick="doLogin()">Đăng nhập</button>
     <div id="loginStatus" style="font-size:12px;color:#ff3b30;text-align:center;min-height:16px"></div>
   </div>
@@ -1114,6 +1117,17 @@ function checkAuth() {
     }
   } catch (e) {}
   document.getElementById("loginOverlay").style.display = "flex";
+}
+function togglePass() {
+  var inp = document.getElementById("inpPass");
+  var btn = document.getElementById("btnTogglePass");
+  if (inp.type === "password") {
+    inp.type = "text";
+    btn.innerText = "🙈";
+  } else {
+    inp.type = "password";
+    btn.innerText = "👁️";
+  }
 }
 
 function doLogin() {
