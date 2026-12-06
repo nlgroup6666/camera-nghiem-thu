@@ -423,6 +423,8 @@ const dict = {
     grantSuccess: "Đã cấp quyền thành công cho",
     revokingPerm: "Đang xóa quyền...",
     openingFolder: "Đang mở thư mục..."
+    placeholderNewFolder: "Hoặc nhập tên tạo Folder mới..."
+
   },
   en: {
     appTitle: "App Camera",
@@ -477,6 +479,7 @@ const dict = {
     grantSuccess: "Permission successfully granted to",
     revokingPerm: "Removing access...",
     openingFolder: "Opening folder..."
+    placeholderNewFolder: "Or enter name to create new Folder..."
   }
 };
 
@@ -501,6 +504,7 @@ function applyLang() {
   if (s3 && s3.options && s3.options[0]) s3.options[0].text = t("selPoint");
   if (nb && nb.options && nb.options[0]) nb.options[0].text = t("selectNearby");
   setTxt("btnCreateFolder", t("btnCreate"));
+  if (document.getElementById("txt")) document.getElementById("txt").placeholder = t("placeholderNewFolder");
   setTxt("btnCollapseDrawer", t("btnCollapse"));
   setTxt("btnCaptureMore", t("btnCaptureMore"));
   setTxt("btnConfirmUpload", t("btnSaveDrive") + " (" + stagedPhotos.length + ")");
