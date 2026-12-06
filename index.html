@@ -108,11 +108,11 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 <div id="msg" onclick="clearStuckQueue()"></div>
 <div id="authGate" style="position:fixed;inset:0;background:#000;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
   <div style="background:#1c1c1e;border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:22px 18px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.85)">
-    <div style="font-size:32px">🔒</div>
-    <div style="font-size:16px;font-weight:800;color:#ffcc00">Đăng nhập Camera Nghiệm Thu</div>
+    <div style="font-size:32px"> </div>
+    <div style="font-size:16px;font-weight:800;color:#ffcc00">Note Group</div>
     <div id="authFolderHint" style="font-size:12px;color:#aeaeb2;line-height:1.4">Nhập Tên đăng nhập và Mật khẩu để mở khóa.</div>
-    <input type="text" id="inpAuthUser" placeholder="Tên đăng nhập (Username)..." autocomplete="username" style="width:100%;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none">
-    <input type="password" id="inpAuthPass" placeholder="Mật khẩu (Password)..." autocomplete="current-password" style="width:100%;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none">
+    <input type="text" id="inpAuthUser" placeholder="Username..." autocomplete="username" style="width:100%;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none">
+    <input type="password" id="inpAuthPass" placeholder="Password..." autocomplete="current-password" style="width:100%;background:#2c2c2e;border:1px solid #48484a;color:#fff;padding:12px;border-radius:12px;font-size:14px;outline:none">
     <div id="authErr" style="font-size:12px;color:#ff3b30;display:none"></div>
     <button type="button" id="btnVerifyAuth" class="green" style="padding:12px;font-size:14px;border-radius:12px" onclick="verifyGitHubAccess()">✓ Đăng nhập & Mở App</button>
   </div>
