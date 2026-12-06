@@ -480,6 +480,10 @@ function t(k) { return (dict[curLang] && dict[curLang][k]) || dict.vi[k] || k; }
 function applyLang() {
   document.title = t("appTitle");
   var setTxt = function(id, val) { var el = document.getElementById(id); if (el) el.innerText = val; };
+  setTxt("lblLoginTitle", t("appTitle"));
+  setTxt("btnLoginSubmit", curLang === "vi" ? "Đăng nhập" : "Login");
+  if (document.getElementById("inpUser")) document.getElementById("inpUser").placeholder = curLang === "vi" ? "Tên đăng nhập" : "Username";
+  if (document.getElementById("inpPass")) document.getElementById("inpPass").placeholder = curLang === "vi" ? "Mật khẩu" : "Password";
   setTxt("bCounter", t("captured") + " " + stagedPhotos.length + " " + t("photos"));
   setTxt("btnDoneReview", t("doneReview"));
   setTxt("btnFlipCam", t("flipCam"));
