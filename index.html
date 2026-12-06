@@ -1139,23 +1139,12 @@ function doLogin() {
   st.style.color = "#32ade6";
   st.innerText = t("checkingAcc");
 
-  // Thêm ?t=Date.now() để tránh trình duyệt lưu cache cũ khi bạn mới sửa user.json
   fetch("user.json?t=" + Date.now())
     .then(function(r) { return r.json(); })
     .then(function(data) {
-      var isValid = false;
-
-      // Hỗ trợ cả 2 kiểu cấu trúc file user.json phổ biến:
-      // Kiểu 1 (Object): { "admin": "123456", "tho1": "111111" }
-      if (!Array.isArray(data) && data[u] && String(data[u]) === p) {
-        isValid = true;
-      }
-      // Kiểu 2 (Mảng): [ { "username": "admin", "password": "123456" } ]
-      else if (Array.isArray(data)) {
-        isValid = data.some(function(acc) {
-          return acc.username === u && String(acc.password) === p;
-        });
-      }
+      var isValid = Array.isArray(data) && data.some(function(acc) {
+        return acc.user === u && String(acc.pass) === p;
+      });
 
       if (isValid) {
         try { localStorage.setItem("nt_logged_in", "1"); } catch (e) {}
@@ -1171,6 +1160,7 @@ function doLogin() {
       st.innerText = t("errConnect");
     });
 }
+
 
 checkAuth();
 
