@@ -539,7 +539,7 @@ function applyLang() {
 }
 
 var API = "https://script.google.com/macros/s/AKfycbx4iIjeCWNeguaCPmdSli3a__9fKDf1iiGdvM3WiOdLktVZEtAlvjL34Q997x3raT8E/exec";
-var c = { id: "", nm: "", url: "", curParent: "", lv3List: new Array(), img: "", r: false, s: true, p: "pos-br", g: "GPS: Đang định vị..." };
+var c = { id: "", nm: "", url: "", curParent: "", lv3List: new Array(), img: "", r: false, s: false, p: "pos-br", g: "GPS: Đang định vị..." };
 var isManualMode = false, lastLat = 0, lastLon = 0;
 var stagedPhotos = new Array(), isUploading = false, totalSaved = 0, isSnapping = false;
 var burstStream = null, burstFront = false, burstZoom = 1, ultraWideId = null;
@@ -1203,6 +1203,10 @@ function doLogout() {
 
 checkAuth();
 applyLang();
+if (document.getElementById("dStp")) document.getElementById("dStp").style.background = "#ff3b30";
+if (document.getElementById("dStpBurst")) document.getElementById("dStpBurst").style.background = "#ff3b30";
+if (document.getElementById("wmBox")) document.getElementById("wmBox").style.display = "none";
+if (document.getElementById("bWmPreview")) document.getElementById("bWmPreview").style.display = "none";
 document.getElementById("cG").checked = false;
 initAddress();
 setInterval(drawWM, 1000);
