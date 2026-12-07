@@ -1003,21 +1003,37 @@ function toggleFullPreview() {
   var botHud = document.querySelector(".bottom-hud");
   var btn = document.getElementById("btnToggleReview");
   var hint = document.getElementById("lblReviewHint");
+  var stage = document.querySelector(".cam-stage");
 
   if (isReviewHidden) {
     if (strip) strip.style.display = "none";
     if (botHud) botHud.style.display = "none";
-    if (bar) bar.style.bottom = "12px";
+    if (bar) {
+      bar.style.bottom = "max(4px, env(safe-area-inset-bottom))";
+      bar.style.padding = "6px 8px";
+    }
+    if (stage) {
+      stage.style.top = "max(54px, calc(env(safe-area-inset-top) + 46px))";
+      stage.style.bottom = "92px";
+    }
     if (btn) btn.innerText = "Hiện lên ▲";
-    if (hint) hint.innerText = "Chạm vào ảnh để hiện lại";
+    if (hint) hint.innerText = "Chạm ảnh để hiện lại";
   } else {
     if (strip) strip.style.display = "flex";
     if (botHud) botHud.style.display = "flex";
-    if (bar) bar.style.bottom = "148px";
+    if (bar) {
+      bar.style.bottom = "148px";
+      bar.style.padding = "10px";
+    }
+    if (stage) {
+      stage.style.top = "0";
+      stage.style.bottom = "0";
+    }
     if (btn) btn.innerText = "Ẩn xuống ▾";
-    if (hint) hint.innerText = "Chạm ảnh để xem toàn màn hình";
+    if (hint) hint.innerText = "Chạm ảnh để xem full";
   }
 }
+
 
 function removeStaged(idx) { stagedPhotos.splice(idx, 1); renderReviewTray(); }
 
