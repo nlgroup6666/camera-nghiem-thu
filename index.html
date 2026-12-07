@@ -42,9 +42,10 @@ button:active{opacity:.75}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#34c759;margin-left:5px;transition:background .15s}
 .dot.off{background:#ff3b30 !important}
 
-.review-bar{position:fixed;bottom:135px;left:10px;right:10px;z-index:35;background:rgba(28,28,30,.96);backdrop-filter:blur(12px);padding:8px;border-radius:14px;border:1.5px solid #34c759;display:none;flex-direction:column;gap:8px}
-.review-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
-.rev-item{position:relative;width:58px;height:58px;flex-shrink:0;border-radius:10px;overflow:hidden;border:1.5px solid rgba(255,255,255,.35)}
+.review-bar{position:fixed;bottom:148px;left:10px;right:10px;z-index:45;background:rgba(28,28,30,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px;border-radius:14px;border:1.5px solid #34c759;display:none;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.85)}
+.review-strip{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;touch-action:pan-x}
+.rev-item{position:relative;width:64px;height:64px;flex-shrink:0;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.35)}
+.rev-item.active{border-color:#ffcc00;transform:scale(1.05)}
 .rev-item img{width:100%;height:100%;object-fit:cover}
 .rev-del{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(255,59,48,.95);color:#fff;font-size:11px;padding:0;display:flex;align-items:center;justify-content:center}
 
@@ -924,12 +925,15 @@ function renderReviewTray() {
   previewStaged(stagedPhotos.length - 1);
 }
 function previewStaged(idx) {
-  var du = stagedPhotos.slice(idx, idx + 1).pop();
+  var du = stagedPhotos[idx];
   if (!du) return;
   var pi = document.getElementById("pImg");
   pi.src = du;
   pi.style.display = "block";
   if (document.getElementById("wmBox")) document.getElementById("wmBox").style.display = "none";
+  document.querySelectorAll(".rev-item").forEach(function(el, i) {
+    el.classList.toggle("active", i === idx);
+  });
 }
 
 function removeStaged(idx) { stagedPhotos.splice(idx, 1); renderReviewTray(); }
