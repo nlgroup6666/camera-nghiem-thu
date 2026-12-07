@@ -198,9 +198,14 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 </div>
 
 <div id="reviewBar" class="review-bar">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <span id="lblReviewHint" style="font-size:11px;color:#aaa">Chạm ảnh để xem toàn màn hình</span>
-    <button type="button" id="btnToggleReview" class="mini-btn" style="background:#2c2c2e;padding:3px 8px;font-size:11px" onclick="toggleFullPreview()">Ẩn xuống ▾</button>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+    <div style="display:flex;align-items:center;gap:6px">
+      <button type="button" class="mini-btn" style="background:#2c2c2e;padding:4px 10px;font-size:13px" onclick="stepStaged(-1)">◀</button>
+      <span id="lblPhotoIndex" style="font-size:12px;font-weight:700;color:#ffcc00;min-width:44px;text-align:center">1 / 1</span>
+      <button type="button" class="mini-btn" style="background:#2c2c2e;padding:4px 10px;font-size:13px" onclick="stepStaged(1)">▶</button>
+    </div>
+    <span id="lblReviewHint" style="font-size:11px;color:#aaa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Chạm ảnh để xem full</span>
+    <button type="button" id="btnToggleReview" class="mini-btn" style="background:#2c2c2e;padding:4px 8px;font-size:11px" onclick="toggleFullPreview()">Ẩn xuống ▾</button>
   </div>
   <div id="reviewStrip" class="review-strip"></div>
   <div style="display:flex;gap:6px">
@@ -208,7 +213,6 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
     <button type="button" id="btnConfirmUpload" class="green" style="flex:2;font-size:13px" onclick="confirmUploadAll()">Lưu Drive (0)</button>
   </div>
 </div>
-
 
 <div id="thb" style="display:none"><span id="cntBadge"></span></div>
 <div id="thb" style="display:none"><span id="cntBadge"></span></div>
@@ -930,17 +934,71 @@ function renderReviewTray() {
   });
   previewStaged(stagedPhotos.length - 1);
 }
+function renderReviewTray() {
+  var bar = document.getElementById("reviewBar"), strip = document.getElementById("reviewStrip"), btn = document.getElementById("btnConfirmUpload");
+  if (stagedPhotos.length === 0) { bar.style.display = "none"; return; }
+  bar.style.display = "flex";
+  btn.innerText = t("btnSaveDrive") + " (" + stagedPhotos.length + ")";
+  strip.innerHTML = "";
+  stagedPhotos.forEach(function(du, idx) {
+    var div = document.createElement("div"); div.className = "rev-item";
+    div.innerHTML = '<img src="' + du + '" onclick="previewStaged(' + idx + ')"><button type="button" class="rev-del" onclick="removeStaged(' + idx + ')">✕</button>';
+    strip.appendChild(div);
+  });
+  previewStaged(stagedPhotos.length - 1);
+}
+
+var curStagedIdx = 0;
+
 function previewStaged(idx) {
+  if (!stagedPhotos.length) return;
+  if (idx < 0) idx = stagedPhotos.length - 1;
+  if (idx >= stagedPhotos.length) idx = 0;
+  curStagedIdx = idx;
+
   var du = stagedPhotos[idx];
   if (!du) return;
   var pi = document.getElementById("pImg");
   pi.src = du;
   pi.style.display = "block";
   if (document.getElementById("wmBox")) document.getElementById("wmBox").style.display = "none";
+
+  var lblIdx = document.getElementById("lblPhotoIndex");
+  if (lblIdx) lblIdx.innerText = (idx + 1) + " / " + stagedPhotos.length;
+
   document.querySelectorAll(".rev-item").forEach(function(el, i) {
     el.classList.toggle("active", i === idx);
+    if (i === idx && el.scrollIntoView) {
+      el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    }
   });
 }
+
+function stepStaged(delta) {
+  if (!stagedPhotos.length) return;
+  previewStaged(curStagedIdx + delta);
+}
+
+(function() {
+  var touchStartX = 0;
+  var pImgEl = document.getElementById("pImg");
+  if (!pImgEl) return;
+  pImgEl.addEventListener("touchstart", function(e) {
+    if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+  pImgEl.addEventListener("touchend", function(e) {
+    if (!stagedPhotos.length || !e.changedTouches || !e.changedTouches.length) return;
+    var diffX = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(diffX) > 45) {
+      stepStaged(diffX < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+})();
+
+var isReviewHidden = false;
+function toggleFullPreview() {
+// ... (giữ nguyên toàn bộ phần bên dưới)
+
 var isReviewHidden = false;
 function toggleFullPreview() {
   isReviewHidden = !isReviewHidden;
