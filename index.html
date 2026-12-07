@@ -137,7 +137,7 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 
 <div class="cam-stage">
   <div id="box" class="box">
-    <img id="pImg" alt="Ảnh xem trước">
+   <img id="pImg" alt="Ảnh xem trước" onclick="toggleFullPreview()">
     <div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
     <div id="wmBox" class="wm pos-br"></div>
   </div>
@@ -198,12 +198,17 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
 </div>
 
 <div id="reviewBar" class="review-bar">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <span id="lblReviewHint" style="font-size:11px;color:#aaa">Chạm ảnh để xem toàn màn hình</span>
+    <button type="button" id="btnToggleReview" class="mini-btn" style="background:#2c2c2e;padding:3px 8px;font-size:11px" onclick="toggleFullPreview()">Ẩn xuống ▾</button>
+  </div>
   <div id="reviewStrip" class="review-strip"></div>
   <div style="display:flex;gap:6px">
     <button type="button" id="btnCaptureMore" class="orange" style="flex:1;font-size:12px" onclick="openBurstCam()">⚡ Chụp thêm</button>
     <button type="button" id="btnConfirmUpload" class="green" style="flex:2;font-size:13px" onclick="confirmUploadAll()">Lưu Drive (0)</button>
   </div>
 </div>
+
 
 <div id="thb" style="display:none"><span id="cntBadge"></span></div>
 <div id="thb" style="display:none"><span id="cntBadge"></span></div>
@@ -843,6 +848,7 @@ function resizeBurstFrame() {
 window.addEventListener("resize", resizeBurstFrame);
 
 function openBurstCam(targetDeviceId) {
+  if (isReviewHidden) toggleFullPreview();
   if (!c.id) { toggleDrawer(true); return alert(t("alertSelectFirst")); }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return snap();
   var ov = document.getElementById("burstOverlay"), v = document.getElementById("bVid");
@@ -935,6 +941,31 @@ function previewStaged(idx) {
     el.classList.toggle("active", i === idx);
   });
 }
+var isReviewHidden = false;
+function toggleFullPreview() {
+  isReviewHidden = !isReviewHidden;
+  var bar = document.getElementById("reviewBar");
+  var strip = document.getElementById("reviewStrip");
+  var botHud = document.querySelector(".bottom-hud");
+  var btn = document.getElementById("btnToggleReview");
+  var hint = document.getElementById("lblReviewHint");
+
+  if (isReviewHidden) {
+    // Ẩn dải ảnh nhỏ và cụm nút chụp bên dưới, hạ thanh Lưu Drive sát đáy màn hình
+    if (strip) strip.style.display = "none";
+    if (botHud) botHud.style.display = "none";
+    if (bar) bar.style.bottom = "12px";
+    if (btn) btn.innerText = "Hiện lên ▲";
+    if (hint) hint.innerText = "Chạm vào ảnh để hiện lại";
+  } else {
+    // Khôi phục lại giao diện bình thường
+    if (strip) strip.style.display = "flex";
+    if (botHud) botHud.style.display = "flex";
+    if (bar) bar.style.bottom = "148px";
+    if (btn) btn.innerText = "Ẩn xuống ▾";
+    if (hint) hint.innerText = "Chạm ảnh để xem toàn màn hình";
+  }
+}
 
 function removeStaged(idx) { stagedPhotos.splice(idx, 1); renderReviewTray(); }
 
@@ -943,7 +974,8 @@ function confirmUploadAll() {
   if (stagedPhotos.length === 0) return;
   var list = stagedPhotos.slice();
   var shouldSaveLocal = document.getElementById("cSaveLocal") ? document.getElementById("cSaveLocal").checked : false;
-  stagedPhotos = new Array();
+    stagedPhotos = new Array();
+  if (isReviewHidden) toggleFullPreview();
   renderReviewTray();
 
   var chain = Promise.resolve();
