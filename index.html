@@ -236,46 +236,45 @@ textarea{width:100%;background:#2c2c2e;border:1px solid #555;color:#fff;padding:
         </svg>
       </button>
 
-      <button type="button" style="width:58px;height:58px;padding:0;background:transparent;border:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.85))" onclick="tPan()" aria-label="Cài đặt">
-        <svg width="58" height="58" viewBox="6 6 88 88" style="display:block">
+         <button type="button" style="width:58px;height:58px;padding:0;background:transparent;border:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.85))" onclick="openBurstCam()" aria-label="Chụp liên tục">
+        <svg width="56" height="56" viewBox="8 4 44 52" style="display:block">
           <defs>
-            <linearGradient id="navyGear" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#3b6391"/>
-              <stop offset="50%" stop-color="#224166"/>
-              <stop offset="100%" stop-color="#142942"/>
-            </linearGradient>
-            <linearGradient id="silverWrench" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f2f5f8"/>
-              <stop offset="100%" stop-color="#aeb8c2"/>
-            </linearGradient>
-            <linearGradient id="skinTone" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#f7c59f"/>
-              <stop offset="70%" stop-color="#efb082"/>
-              <stop offset="100%" stop-color="#d99162"/>
+            <linearGradient id="boltFill" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff566"/>
+              <stop offset="50%" stop-color="#ffaa00"/>
+              <stop offset="100%" stop-color="#e66c00"/>
             </linearGradient>
           </defs>
-          <circle cx="50" cy="51" r="35" fill="none" stroke="#0b1420" stroke-width="12" stroke-dasharray="11.5 6.8"/>
-          <circle cx="50" cy="51" r="35" fill="none" stroke="url(#navyGear)" stroke-width="9" stroke-dasharray="10.5 7.8"/>
-          <circle cx="50" cy="51" r="28.5" fill="rgba(16,28,44,.75)" stroke="#0b1420" stroke-width="6"/>
-          <circle cx="50" cy="51" r="28.5" fill="none" stroke="url(#navyGear)" stroke-width="4.5"/>
-          <circle cx="50" cy="51" r="21" fill="none" stroke="#4a76a8" stroke-width="2.5"/>
-          <g transform="rotate(-38 50 51)">
-            <rect x="13" y="46" width="69" height="10" rx="3" fill="url(#silverWrench)" stroke="#0b1420" stroke-width="3"/>
-            <rect x="23" y="48.5" width="45" height="5" rx="2" fill="#8b95a1"/>
-            <circle cx="13" cy="51" r="8" fill="url(#silverWrench)" stroke="#0b1420" stroke-width="3"/>
-            <circle cx="13" cy="51" r="3.5" fill="#1b3350"/>
-            <path d="M77,41 A12,12 0 1,1 77,61 L89,56 L83,51 L89,46 Z" fill="url(#silverWrench)" stroke="#0b1420" stroke-width="3" stroke-linejoin="round"/>
-          </g>
-          <path d="M46,86 L36,55 L58,47 L72,83 Z" fill="url(#skinTone)" stroke="#0b1420" stroke-width="3" stroke-linejoin="round"/>
-          <line x1="51" y1="61" x2="57" y2="84" stroke="#0b1420" stroke-width="2" stroke-linecap="round"/>
-          <line x1="60" y1="57" x2="67" y2="81" stroke="#0b1420" stroke-width="2" stroke-linecap="round"/>
-          <rect x="27" y="35" width="9" height="17" rx="4.5" transform="rotate(-25 31 43)" fill="url(#skinTone)" stroke="#0b1420" stroke-width="2.8"/>
-          <rect x="34" y="30" width="9" height="18" rx="4.5" transform="rotate(-25 38 39)" fill="url(#skinTone)" stroke="#0b1420" stroke-width="2.8"/>
-          <rect x="41" y="26" width="9" height="18" rx="4.5" transform="rotate(-25 45 35)" fill="url(#skinTone)" stroke="#0b1420" stroke-width="2.8"/>
-          <rect x="48" y="24" width="9" height="17" rx="4.5" transform="rotate(-25 52 32)" fill="url(#skinTone)" stroke="#0b1420" stroke-width="2.8"/>
-          <rect x="39" y="33" width="21" height="8" rx="4" transform="rotate(-18 49 37)" fill="url(#skinTone)" stroke="#0b1420" stroke-width="2.8"/>
+          <polygon points="39,5 14,33 28,34 21,55 46,27 32,26" fill="url(#boltFill)" stroke="#2c0b3f" stroke-width="2.6" stroke-linejoin="round"/>
+          <polyline points="35,12 20,31 27.5,31.5" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
         </svg>
       </button>
+
+      <button type="button" style="width:58px;height:58px;padding:0;background:transparent;border:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.85))" onclick="tPan()" aria-label="Cài đặt">
+        <svg width="56" height="56" viewBox="0 0 100 100" style="display:block">
+          <defs>
+            <linearGradient id="gearOuter" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8f9fa"/>
+              <stop offset="50%" stop-color="#cfd5dc"/>
+              <stop offset="100%" stop-color="#86909a"/>
+            </linearGradient>
+            <linearGradient id="gearRim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#495057"/>
+              <stop offset="100%" stop-color="#adb5bd"/>
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="41" fill="none" stroke="#343a40" stroke-width="11" stroke-dasharray="9.5 6.6"/>
+          <circle cx="50" cy="50" r="41" fill="none" stroke="url(#gearOuter)" stroke-width="8.5" stroke-dasharray="8.5 7.6"/>
+          <circle cx="50" cy="50" r="35.5" fill="url(#gearOuter)" stroke="#343a40" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="24.5" fill="#ffffff" stroke="url(#gearRim)" stroke-width="3.5"/>
+          <circle cx="50" cy="50" r="12.5" fill="url(#gearOuter)" stroke="#343a40" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="6.5" fill="#212529" stroke="url(#gearRim)" stroke-width="2"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Nút chụp ảnh chính ở giữa -->
+
     </div>
 
     <!-- Nút chụp ảnh chính ở giữa -->
