@@ -997,10 +997,6 @@ function stepStaged(delta) {
 
 var isReviewHidden = false;
 function toggleFullPreview() {
-// ... (giữ nguyên toàn bộ phần bên dưới)
-
-var isReviewHidden = false;
-function toggleFullPreview() {
   isReviewHidden = !isReviewHidden;
   var bar = document.getElementById("reviewBar");
   var strip = document.getElementById("reviewStrip");
@@ -1009,14 +1005,12 @@ function toggleFullPreview() {
   var hint = document.getElementById("lblReviewHint");
 
   if (isReviewHidden) {
-    // Ẩn dải ảnh nhỏ và cụm nút chụp bên dưới, hạ thanh Lưu Drive sát đáy màn hình
     if (strip) strip.style.display = "none";
     if (botHud) botHud.style.display = "none";
     if (bar) bar.style.bottom = "12px";
     if (btn) btn.innerText = "Hiện lên ▲";
     if (hint) hint.innerText = "Chạm vào ảnh để hiện lại";
   } else {
-    // Khôi phục lại giao diện bình thường
     if (strip) strip.style.display = "flex";
     if (botHud) botHud.style.display = "flex";
     if (bar) bar.style.bottom = "148px";
